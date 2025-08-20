@@ -1,0 +1,35 @@
+apiVersion: apps/v1 # Versión de la API para objetos tipo Deployment
+kind: Deployment # Tipo de recurso: Deployment administra réplicas de Pods
+metadata:
+  name: miapp # Nombre del Deployment
+  labels: # Etiquetas opcionales para organizar/seleccionar
+    app: miapp
+spec:
+  replicas: 3 # ❗ Queremos 3 Pods (alta disponibilidad / balanceo)
+  selector: # Cómo localizar los Pods que pertenecen a este Deployment
+    matchLabels:
+      app: miapp
+  template: # Plantilla del Pod: cómo es cada réplica
+    metadata:
+      labels:
+        app: miapp # Estas labels deben coincidir con el selector de arriba
+    spec:
+      containers:
+        - name: miapp # Nombre del contenedor dentro del Pod
+          image: josedavidsantacruz/miapp:1.0 # 🔑 Imagen a ejecutar (usa la construida con minikube docker-env)
+          imagePullPolicy: IfNotPresent # Si ya existe local, no la intenta descargar
+          ports:
+            - containerPort: 5000 # Puerto que expone el contenedor (coincide con EXPOSE/Código)
+          # (Opcional) Probes para salud:
+          # readinessProbe:
+          #   httpGet:
+          #     path: /
+          #     port: 5000
+          #   initialDelaySeconds: 3
+          #   periodSeconds: 5
+          # livenessProbe:
+          #   httpGet:
+          #     path: /
+          #     port: 5000
+          #   initialDelaySeconds: 10
+          #   periodSeconds: 10
